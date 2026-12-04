@@ -20,23 +20,21 @@ public class Soci implements Runnable {
         this.maxAnys = maxAnys;
     }
 
-    public void gestioSoci(){
-        for (int i = 0; i<maxAnys * 12; i++){
 
-            float saldo = compteSoci.getSaldo();
-            
-            if (i % 2 == 0 ){
-            saldo += aportacio;
-            }else{
-            saldo -= aportacio;
-            }
-
-            compteSoci.setSaldo(saldo);
-        }
-    }
     
     @Override 
     public void run() {
-        
+        for (int i = 0; i<maxAnys * 12; i++){
+
+        float saldo = compteSoci.getSaldo();
+            
+        if (i % 2 == 0 ){
+            saldo += aportacio;
+        }else{
+            saldo -= aportacio;
+        }
+
+            compteSoci.setSaldo(saldo);
+        }
     }
 }

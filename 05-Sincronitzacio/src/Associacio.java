@@ -1,40 +1,45 @@
+import java.util.Locale;
+
 public class Associacio {
 
-    double numSocis = 1000;
+    private int numSocis = 1000;
+    private Thread[] fils;
 
-    double socis[] ;
-
-    private Associacio( double numSocis, double socis[]){
-        this.numSocis = numSocis;
-        this.socis = socis;
+    private Associacio() {
+        this.fils = new Thread[numSocis];
     }
 
     private void iniciaTempsSocis() {
-
         for (int i = 0 ; i<numSocis; i++ ){
             Soci soci = new Soci(Compte.getCompte(), 10f, 10);
-            Thread thread = new Thread(soci);
-            thread.start();
+            fils[i] = new Thread(soci);
+            fils[i].start();
         }
-
     }
     
-    private double esperaPeriodeSocis(){
-
-        for (Thread soc: soci){
-            soc.join();
+    private double esperaPeriodeSocis() throws InterruptedException {
+        for (Thread fil : fils) {
+            fil.join();
         }
-
+        return Compte.getCompte().getSaldo();
     }
 
     private double mostraBalancComptes(){
-
+        double saldo = Compte.getCompte().getSaldo();
+        System.out.printf(Locale.US, "Saldo: %.2f%n", saldo);
+        return saldo;
     }
 
     public static void main(String[] args) {
-        iniciaTempsSocis();
-        esperaPeriodeSocis();
-        mostraBalancComptes();
+        Associacio associacio = new Associacio();
+        associacio.iniciaTempsSocis();
+        try {
+            associacio.esperaPeriodeSocis();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return;
+        }
+        associacio.mostraBalancComptes();
     }
     
 }
