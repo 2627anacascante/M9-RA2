@@ -8,8 +8,6 @@ public class Soci implements Runnable {
 
     double esperaMax=100;
 
-    Random rand;
-
     double maxAnys= 10;
 
 
@@ -24,17 +22,26 @@ public class Soci implements Runnable {
     
     @Override 
     public void run() {
+        Random rand = new Random(42);
         for (int i = 0; i<maxAnys * 12; i++){
+            synchronized (compteSoci) {
+                float saldo = compteSoci.getSaldo();
+                
+                if (i % 2 == 0 ){
+                    saldo += aportacio;
+                }else{
+                    saldo -= aportacio;
+                }
 
-        float saldo = compteSoci.getSaldo();
-            
-        if (i % 2 == 0 ){
-            saldo += aportacio;
-        }else{
-            saldo -= aportacio;
-        }
+                compteSoci.setSaldo(saldo);
+            }
 
-            compteSoci.setSaldo(saldo);
+            try {
+                Thread.sleep(rand.nextInt((int) esperaMax + 1));
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return;
+            }
         }
     }
 }
