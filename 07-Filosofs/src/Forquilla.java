@@ -28,4 +28,9 @@ public class Forquilla {
     public void setenUs(boolean enUs){
         this.enUs = enUs;
     }
+
+    @Override
+    public String toString(){
+        return "Forquilla " + numero;
+    }
 }
