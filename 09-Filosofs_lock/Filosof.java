@@ -1,3 +1,4 @@
+import java.io.IOException;
 import java.util.Random;
 
 public class Filosof implements Runnable{
@@ -8,11 +9,15 @@ public class Filosof implements Runnable{
 
     int gana;
 
+    int iniciGana;
+
+    int fiGana;
+
     String nom;
 
     int numeroComensal;
 
-    public Filosof(String nom, Forquilla forquillaDreta, Forquilla forquillaEsquerra, int gana, int numeroComensal){
+    public Filosof(String nom, Forquilla forquillaEsquerra, Forquilla forquillaDreta, int gana, int numeroComensal){
         this.nom = nom;
         this.forquillaDreta = forquillaDreta;
         this.forquillaEsquerra = forquillaEsquerra;
@@ -61,55 +66,59 @@ public class Filosof implements Runnable{
 
     public void menjar() throws InterruptedException{
         Random rand = new Random();
-
-        synchronized (Forquilla.class) {
-            //synchronized de objeto compartido para evitar que dos filosofos agafen la misma forquilla al mismo tiempo
-            while (forquillaEsquerra.enUs || forquillaDreta.enUs) {
-                if (forquillaEsquerra.enUs) {
-                    System.out.println(getNom()
-                        + " intenta agafar forquilla esquerra");
-                } else {
-                    System.out.println(getNom()
-                        + " intenta agafar forquilla dreta");
-                }
-                gana++;
-                System.out.println("El filosof " + getNom() + " gana = " + getGana());
-                Forquilla.class.wait();
-                //espera a que se libere alguna forquilla
+        while (true) {
+            forquillaEsquerra.agafar();
+            if (forquillaDreta.intentarAgafar()) {
+                break;
             }
-
-            forquillaEsquerra.setenUs(true);
-            System.out.println("El filosof " + getNom()
-                + " agafa " + getForquillaEsquerra());
-                forquillaEsquerra.setPropietari(getNumeroComensal());
-            forquillaDreta.setenUs(true);
-            System.out.println("El filosof " + getNom()
-                + " agafa " + getForquillaDreta());
-                forquillaDreta.setPropietari(getNumeroComensal());
+            forquillaEsquerra.deixar();
+            Thread.sleep(rand.nextInt(50) + 50);
         }
 
         try {
-            System.out.println(getNom() + " menja");
+            forquillaEsquerra.setenUs(true);
+            forquillaEsquerra.setPropietari(getNumeroComensal());
+            forquillaDreta.setenUs(true);
+            forquillaDreta.setPropietari(getNumeroComensal());
+
+            int ganacalc = calcularGana(iniciGana, fiGana);
+            System.out.println("El filosof " + getNom()
+                + " te forquilles esq (" + getForquillaEsquerra() + ")" + " dreta (" + getForquillaDreta());
+            System.out.println("Fil " + getNom()+ " menja amb gana " + ganacalc);
+
+            System.out.println(getNom() + " menja amb gana "+ resetGana(iniciGana, fiGana));
             Thread.sleep(rand.nextInt(500) + 200);
         } finally {
-            synchronized (Forquilla.class) {
-                forquillaEsquerra.setenUs(false);
-                forquillaEsquerra.setPropietari(-1);
-                forquillaDreta.setenUs(false);
-                forquillaDreta.setPropietari(-1);
-                Forquilla.class.notifyAll();
-                //notifica a los filosofos que alguna forquilla se ha liberado
-            }
+            forquillaEsquerra.setenUs(false);
+            forquillaEsquerra.setPropietari(-1);
+            forquillaDreta.setenUs(false);
+            forquillaDreta.setPropietari(-1);
+            forquillaDreta.deixar();
+            forquillaEsquerra.deixar();
+            resetGana(fiGana, iniciGana);
             System.out.println("El filosof " + getNom()
                 + " ha acabat de menjar");
+            Thread.sleep(rand.nextInt(500)+200);
         }
     }
     
 
-    public void pensar(){
+    public void pensar() throws InterruptedException{
+        Random random = new Random();
         if (forquillaEsquerra.enUs == false && forquillaDreta.enUs == false) {
             System.out.println("pensant");
+            resetGana(fiGana, iniciGana);
+            Thread.sleep(random.nextInt(500)+ 200);
         }
+    }
+
+    public int calcularGana(int iniciGana, int fiGana){
+        return fiGana-iniciGana;
+    }
+
+    public int resetGana(int gana, int iniciGana){
+        gana = 0;
+        return iniciGana = gana;
     }
 
     @Override
@@ -122,10 +131,11 @@ public void run(){
     Random rand = new Random();
     
     try{
+        while(!Thread.currentThread().isInterrupted()){
         Thread.sleep(rand.nextInt(1000));
         this.menjar();
         this.pensar();
-
+        }
     }catch(InterruptedException e){
         Thread.currentThread().interrupt();
         return;

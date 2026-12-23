@@ -1,12 +1,15 @@
-
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.concurrent.locks.Lock;
 
 public class Forquilla {
 
     int numero;
 
-    boolean enUs;
+    volatile boolean enUs;
 
     int propietari;
+
+    Lock bloqueig = new ReentrantLock(true);
 
     final int lliure = -1;
 
@@ -38,6 +41,18 @@ public class Forquilla {
     }
     public void setPropietari(int propietari) {
         this.propietari = propietari;
+    }
+
+    public void agafar(){
+        bloqueig.lock();
+    }
+
+    public boolean intentarAgafar(){
+        return bloqueig.tryLock();
+    }
+
+    public void deixar(){
+        bloqueig.unlock();
     }
 
     @Override
